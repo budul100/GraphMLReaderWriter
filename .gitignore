@@ -1,3 +1,6 @@
+# Release output of Publish.ps1
+_Publish/
+
 test.graphml
 
 ## Ignore Visual Studio temporary files, build results, and
