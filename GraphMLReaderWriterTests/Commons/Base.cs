@@ -11,7 +11,7 @@ namespace GraphMLReaderWriterTests.Commons
     {
         #region Private Fields
 
-        private readonly List<string> tempFiles = new List<string>();
+        private readonly List<string> tempFiles = [];
 
         private bool isDisposed;
 

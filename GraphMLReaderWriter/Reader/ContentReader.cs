@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GraphML;
-using GraphMLReaderWriter.Factories;
+using GraphMLReaderWriter.Reader.Factories;
 
-namespace GraphMLReaderWriter
+namespace GraphMLReaderWriter.Reader
 {
     /// <summary>
     /// Holds the factories and their caches for exactly one loaded file, because the
@@ -48,7 +48,7 @@ namespace GraphMLReaderWriter
 
             var graphs = graphML.Graph;
 
-            if (graphs?.Any() ?? false)
+            if (graphs?.Length >0)
             {
                 dataTextSetterFactory.Initialize(graphML);
                 dataLabelSetterFactory.Initialize(graphML);

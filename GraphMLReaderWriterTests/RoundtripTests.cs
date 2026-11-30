@@ -1,5 +1,7 @@
 using System.IO;
 using GraphMLReaderWriter;
+using GraphMLReaderWriter.Reader;
+using GraphMLReaderWriter.Writer;
 using GraphMLReaderWriterTests.Commons;
 using GraphMLReaderWriterTests.Models;
 using Xunit;
@@ -9,6 +11,13 @@ namespace GraphMLReaderWriterTests
     public class RoundtripTests
         : Base
     {
+        #region Private Fields
+
+        private static readonly string[] expectedAbbrevitions1 = ["B", "C"];
+        private static readonly string[] expectedAbbrevitions2 = ["D", "E"];
+
+        #endregion Private Fields
+
         #region Public Methods
 
         [Fact]
@@ -68,10 +77,10 @@ namespace GraphMLReaderWriterTests
             var reader = new Reader<Network>();
             var output = reader.Load(path);
 
-            Assert.True(output.Places.Length == 2);
+            Assert.Equal(2, output.Places.Length);
             Assert.True(output.Places[1].Points[1].IsImportant);
 
-            Assert.True(output.Links.Length == 3);
+            Assert.Equal(3, output.Links.Length);
             Assert.True(output.Links[0].From == output.Places[0]);
             Assert.True(output.Links[0].To == output.Places[1].Points[0]);
             Assert.True(output.Links[1].From == output.Places[0]);
@@ -111,8 +120,8 @@ namespace GraphMLReaderWriterTests
 
             var output = new Reader<Tree>().Load(path);
 
-            Assert.Single(output.Roots);
-            Assert.Equal(2, output.Roots[0].Children.Length);
+            var item = Assert.Single(output.Roots);
+            Assert.Equal(2, item.Children.Length);
             Assert.Equal("g1", output.Roots[0].Children[0].Children[0].Name);
             Assert.Null(output.Roots[0].Children[1].Children);
         }
@@ -138,8 +147,8 @@ namespace GraphMLReaderWriterTests
             var output = new Reader<Network>().Load(path);
 
             Assert.Equal(2, output.Places.Length);
-            Assert.Equal(new[] { "B", "C" }, new[] { output.Places[0].Points[0].Abbreviation, output.Places[0].Points[1].Abbreviation });
-            Assert.Equal(new[] { "D", "E" }, new[] { output.Places[1].Points[0].Abbreviation, output.Places[1].Points[1].Abbreviation });
+            Assert.Equal(expectedAbbrevitions1, new[] { output.Places[0].Points[0].Abbreviation, output.Places[0].Points[1].Abbreviation });
+            Assert.Equal(expectedAbbrevitions2, new[] { output.Places[1].Points[0].Abbreviation, output.Places[1].Points[1].Abbreviation });
         }
 
         #endregion Public Methods

@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using GraphML;
 
-namespace GraphMLReaderWriter.Extensions
+namespace GraphMLReaderWriter.Reader.Extensions
 {
     internal static class KeyExtensions
     {
@@ -15,19 +15,16 @@ namespace GraphMLReaderWriter.Extensions
 
         public static Func<object, string> GetTextGetter(this KeyForType keyForType, KeyType key)
         {
-            switch (keyForType)
+            return keyForType switch
             {
-                case KeyForType.Graph:
-                    return (graph) => (graph as GraphType).GetText(key);
+                KeyForType.Graph => (graph) => (graph as GraphType).GetText(key),
 
-                case KeyForType.Node:
-                    return (node) => (node as NodeType).GetTextData(key);
+                KeyForType.Node => (node) => (node as NodeType).GetTextData(key),
 
-                case KeyForType.Edge:
-                    return (edge) => (edge as EdgeType).GetText(key);
-            }
+                KeyForType.Edge => (edge) => (edge as EdgeType).GetText(key),
 
-            return default;
+                _ => default,
+            };
         }
 
         #endregion Public Methods

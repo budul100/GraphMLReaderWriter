@@ -5,33 +5,22 @@ using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Writer.Factories
 {
-    internal abstract class ContentFactory<T>
+    internal abstract class ContentFactory<T>(Type type, DataFactory dataFactory, KeyForType forType, bool includesData = true)
     {
         #region Protected Fields
 
-        protected readonly IEnumerable<Func<object, DataType>> dataGetters;
-        protected readonly Func<object, string> idGetter;
-
-        #endregion Protected Fields
-
-        #region Protected Constructors
-
-        protected ContentFactory(Type type, DataFactory dataFactory, KeyForType forType, bool includesData = true)
-        {
-            idGetter = GetIdGetter(
-                type: type,
-                dataFactory: dataFactory);
-
-            dataGetters = includesData
+        protected readonly IEnumerable<Func<object, DataType>> dataGetters = includesData
                 ? dataFactory.GetDataGetters(
                     type: type,
                     forType: forType).ToArray()
                 : [];
-        }
+        protected readonly Func<object, string> idGetter = GetIdGetter(
+                type: type,
+                dataFactory: dataFactory);
 
-        #endregion Protected Constructors
+        #endregion Protected Fields
 
         #region Public Methods
 

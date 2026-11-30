@@ -5,8 +5,9 @@ using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
+using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Writer.Factories
 {
     internal class DataFactory
     {
@@ -23,7 +24,7 @@ namespace GraphMLReaderWriter.Factories
         /// </summary>
         public ISet<string> Ids { get; } = new HashSet<string>();
 
-        public IList<KeyType> Keys { get; } = new List<KeyType>();
+        public IList<KeyType> Keys { get; } = [];
 
         #endregion Public Properties
 

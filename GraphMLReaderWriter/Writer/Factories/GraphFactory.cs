@@ -5,7 +5,7 @@ using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Writer.Factories
 {
     internal class GraphFactory
         : ContentFactory<GraphType>

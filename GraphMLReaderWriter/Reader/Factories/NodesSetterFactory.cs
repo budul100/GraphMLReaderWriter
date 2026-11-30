@@ -6,22 +6,19 @@ using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
+using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Reader.Factories
 {
     internal class NodesSetterFactory(DataTextSetterFactory dataTextSetterFactory, DataLabelSetterFactory dataLabelSetterFactory,
         Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter)
     {
-
         #region Private Fields
 
         private readonly IDictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters =
             new Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>>();
 
         #endregion Private Fields
-        #region Public Constructors
-
-        #endregion Public Constructors
 
         #region Public Methods
 
@@ -71,7 +68,7 @@ namespace GraphMLReaderWriter.Factories
         {
             var result = new Dictionary<string, object>();
 
-            if (graphs?.Any() ?? false)
+            if (graphs?.Length > 0)
             {
                 // A new list per call, otherwise the nodes of different parents would be mixed up
                 var nodesList = (IList)Activator.CreateInstance(listType);
@@ -87,7 +84,7 @@ namespace GraphMLReaderWriter.Factories
 
                 foreach (var graph in graphs)
                 {
-                    if (graph.Node?.Any() ?? false)
+                    if (graph.Node?.Length > 0)
                     {
                         foreach (var node in graph.Node)
                         {

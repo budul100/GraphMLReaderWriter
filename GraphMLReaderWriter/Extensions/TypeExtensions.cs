@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GraphMLReaderWriter.Attributes;
-using GraphMLReaderWriter.Factories;
+using GraphMLReaderWriter.Writer.Factories;
 
 namespace GraphMLReaderWriter.Extensions
 {

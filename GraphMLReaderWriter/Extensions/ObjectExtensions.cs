@@ -12,37 +12,30 @@ namespace GraphMLReaderWriter.Extensions
         /// </summary>
         public static string ToInvariantText(this object value)
         {
-            switch (value)
+            return value switch
             {
-                case null:
-                    return default;
+                null => default,
 
-                case string text:
-                    return text;
+                string text => text,
 
-                case bool flag:
-                    return flag
-                        ? "true"
-                        : "false";
+                bool flag => flag
+                    ? "true"
+                    : "false",
 
-                case DateTime dateTime:
-                    return dateTime.ToString(
-                        format: "o",
-                        provider: CultureInfo.InvariantCulture);
+                DateTime dateTime => dateTime.ToString(
+                    format: "o",
+                    provider: CultureInfo.InvariantCulture),
 
-                case DateTimeOffset dateTimeOffset:
-                    return dateTimeOffset.ToString(
-                        format: "o",
-                        formatProvider: CultureInfo.InvariantCulture);
+                DateTimeOffset dateTimeOffset => dateTimeOffset.ToString(
+                    format: "o",
+                    formatProvider: CultureInfo.InvariantCulture),
 
-                case IFormattable formattable:
-                    return formattable.ToString(
-                        format: default,
-                        formatProvider: CultureInfo.InvariantCulture);
+                IFormattable formattable => formattable.ToString(
+                    format: default,
+                    formatProvider: CultureInfo.InvariantCulture),
 
-                default:
-                    return value.ToString();
-            }
+                _ => value.ToString(),
+            };
         }
 
         #endregion Public Methods

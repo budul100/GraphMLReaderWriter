@@ -3,32 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using GraphML;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Writer.Factories
 {
-    internal class NodeFactory
-        : ContentFactory<NodeType>
+    internal class NodeFactory(Type type, DataFactory dataFactory)
+        : ContentFactory<NodeType>(type: type, dataFactory: dataFactory, forType: KeyForType.Node)
     {
         #region Private Fields
 
         // Created on demand: a node class can contain nodes of its own type, an eager
         // creation would never end for such types.
-        private readonly Lazy<GraphFactory> graphFactory;
+        private readonly Lazy<GraphFactory> graphFactory = new(() => new GraphFactory(
+            type: type,
+            dataFactory: dataFactory,
+            isRoot: false));
 
         #endregion Private Fields
-
-        #region Public Constructors
-
-        public NodeFactory(Type type, DataFactory dataFactory)
-            : base(type: type, dataFactory: dataFactory, forType: KeyForType.Node)
-        {
-            graphFactory = new Lazy<GraphFactory>(
-                () => new GraphFactory(
-                    type: type,
-                    dataFactory: dataFactory,
-                    isRoot: false));
-        }
-
-        #endregion Public Constructors
 
         #region Public Methods
 

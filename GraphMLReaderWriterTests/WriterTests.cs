@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using GraphML;
 using GraphMLReaderWriter;
+using GraphMLReaderWriter.Writer;
 using GraphMLReaderWriterTests.Commons;
 using GraphMLReaderWriterTests.Models;
 using Xunit;
@@ -32,13 +33,13 @@ namespace GraphMLReaderWriterTests
 
             var graphKeys = result.Key.Where(k => k.For == KeyForType.Graph).ToArray();
 
-            Assert.Single(graphKeys);
-            Assert.Equal("Title", graphKeys[0].AttrName);
+            var item = Assert.Single(graphKeys);
+            Assert.Equal("Title", item.AttrName);
 
             var graphData = result.Graph[0].Data;
 
-            Assert.Single(graphData);
-            Assert.Equal(graphKeys[0].Id, graphData[0].Key);
+            var item_2 = Assert.Single(graphData);
+            Assert.Equal(graphKeys[0].Id, item_2.Key);
         }
 
         [Fact]

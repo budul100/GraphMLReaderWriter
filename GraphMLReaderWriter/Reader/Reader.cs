@@ -4,21 +4,19 @@ using System.Text;
 using System.Xml;
 using GraphML;
 
-namespace GraphMLReaderWriter
+namespace GraphMLReaderWriter.Reader
 {
     /// <summary>
     /// Reads GraphML files into objects of type <typeparamref name="T"/>. The instance holds no state
     /// between calls of <see cref="Load(string)"/>.
     /// </summary>
-    public class Reader<T>
+    /// <remarks>
+    /// Creates a reader which reads the file with the given encoding. If the encoding is null,
+    /// it is detected from the byte order mark or the XML declaration of the file.
+    /// </remarks>
+    public class Reader<T>(Encoding encoding)
         where T : class
     {
-        #region Private Fields
-
-        private readonly Encoding encoding;
-
-        #endregion Private Fields
-
         #region Public Constructors
 
         /// <summary>
@@ -27,15 +25,6 @@ namespace GraphMLReaderWriter
         public Reader()
             : this(encoding: default)
         { }
-
-        /// <summary>
-        /// Creates a reader which reads the file with the given encoding. If the encoding is null,
-        /// it is detected from the byte order mark or the XML declaration of the file.
-        /// </summary>
-        public Reader(Encoding encoding)
-        {
-            this.encoding = encoding;
-        }
 
         #endregion Public Constructors
 
@@ -68,14 +57,14 @@ namespace GraphMLReaderWriter
             if (encoding == default)
             {
                 using var xmlReader = XmlReader.Create(stream, settings);
-                
+
                 return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
             }
             else
             {
                 using var streamReader = new StreamReader(stream, encoding);
                 using var xmlReader = XmlReader.Create(streamReader, settings);
-                
+
                 return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
             }
         }
@@ -90,7 +79,7 @@ namespace GraphMLReaderWriter
             }
 
             using var stream = File.OpenRead(path);
-            
+
             return Deserialize(
                 stream: stream,
                 encoding: encoding);

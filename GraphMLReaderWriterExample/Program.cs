@@ -1,4 +1,6 @@
 using GraphMLReaderWriter;
+using GraphMLReaderWriter.Reader;
+using GraphMLReaderWriter.Writer;
 using GraphMLReaderWriterExample.Models;
 
 namespace GraphMLReaderWriterExample

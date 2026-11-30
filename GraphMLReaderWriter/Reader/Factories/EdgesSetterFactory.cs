@@ -7,21 +7,18 @@ using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
+using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Reader.Factories
 {
     internal class EdgesSetterFactory(DataTextSetterFactory dataSetterFactory)
     {
-
         #region Private Fields
 
         private readonly IDictionary<Type, Action<GraphType[], IDictionary<string, object>, object>> setters =
             new Dictionary<Type, Action<GraphType[], IDictionary<string, object>, object>>();
 
         #endregion Private Fields
-        #region Public Constructors
-
-        #endregion Public Constructors
 
         #region Public Methods
 

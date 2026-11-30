@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 
-namespace GraphMLReaderWriter.Extensions
+namespace GraphMLReaderWriter.Reader.Extensions
 {
     internal static class PropertyExtensions
     {

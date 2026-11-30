@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
-using GraphMLReaderWriter.Extensions;
+using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Reader.Factories
 {
     internal class DataLabelSetterFactory
         : DataBaseSetterFactory

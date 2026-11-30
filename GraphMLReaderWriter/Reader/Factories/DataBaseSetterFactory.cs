@@ -6,7 +6,7 @@ using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReaderWriter.Factories
+namespace GraphMLReaderWriter.Reader.Factories
 {
     internal abstract class DataBaseSetterFactory
     {
@@ -27,7 +27,7 @@ namespace GraphMLReaderWriter.Factories
 
         #region Protected Methods
 
-        protected IEnumerable<Action<object, object>> GetSetters<T>(Type type, Func<PropertyInfo, KeyType> keyGetter,
+        protected static IEnumerable<Action<object, object>> GetSetters<T>(Type type, Func<PropertyInfo, KeyType> keyGetter,
             Func<KeyType, Func<object, string>> textGetterGetter)
             where T : KeyAttribute
         {

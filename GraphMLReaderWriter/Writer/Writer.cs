@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using GraphML;
-using GraphMLReaderWriter.Factories;
+using GraphMLReaderWriter.Writer.Factories;
 
-namespace GraphMLReaderWriter
+namespace GraphMLReaderWriter.Writer
 {
     /// <summary>
     /// Writes objects of type <typeparamref name="T"/> into GraphML files. An instance keeps caches

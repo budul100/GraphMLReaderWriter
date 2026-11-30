@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using GraphMLReaderWriter;
+using GraphMLReaderWriter.Reader;
+using GraphMLReaderWriter.Writer;
 using GraphMLReaderWriterTests.Commons;
 using GraphMLReaderWriterTests.Models;
 using Xunit;
@@ -94,14 +96,14 @@ namespace GraphMLReaderWriterTests
             Assert.True(output.Places[1].Points[1].IsImportant);
             Assert.True(output.Places.All(l => l.Abbreviation.Length > 0));
 
-            Assert.True(output.Links.Length == 3);
+            Assert.Equal(3, output.Links.Length);
 
-            Assert.True(output.Links.Count(l => l.From == output.Places[0]
-                && l.To == output.Places[1].Points[0]) == 1);
-            Assert.True(output.Links.Count(l => l.From == output.Places[0]
-                && l.To == output.Places[1].Points[1]) == 1);
-            Assert.True(output.Links.Count(l => l.From == output.Places[1].Points[1]
-                && l.To == output.Places[1].Points[0]) == 1);
+            Assert.Equal(1, output.Links.Count(l => l.From == output.Places[0]
+                && l.To == output.Places[1].Points[0]));
+            Assert.Equal(1, output.Links.Count(l => l.From == output.Places[0]
+                && l.To == output.Places[1].Points[1]));
+            Assert.Equal(1, output.Links.Count(l => l.From == output.Places[1].Points[1]
+                && l.To == output.Places[1].Points[0]));
         }
 
         #endregion Public Methods
