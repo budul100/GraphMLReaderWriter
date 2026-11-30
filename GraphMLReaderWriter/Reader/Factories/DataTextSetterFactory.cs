@@ -11,6 +11,13 @@ namespace GraphMLReaderWriter.Factories
     internal class DataTextSetterFactory
         : DataBaseSetterFactory
     {
+        #region Private Fields
+
+        private readonly IDictionary<(Type, KeyForType), Action<object, object>[]> setters =
+            new Dictionary<(Type, KeyForType), Action<object, object>[]>();
+
+        #endregion Private Fields
+
         #region Public Methods
 
         public IEnumerable<Action<object, object>> Get(Type type, KeyForType keyForType)
@@ -19,19 +26,21 @@ namespace GraphMLReaderWriter.Factories
 
             if (keys?.Any() ?? false)
             {
-                if (!setters.ContainsKey(type))
+                var cacheKey = (type, keyForType);
+
+                if (!setters.TryGetValue(cacheKey, out var currentSetters))
                 {
-                    var currentSetters = GetSetters<DataAttribute>(
+                    currentSetters = GetSetters<DataAttribute>(
                         type: type,
                         keyGetter: a => GetKey(keyForType, a),
                         textGetterGetter: k => keyForType.GetTextGetter(k)).ToArray();
 
                     setters.Add(
-                        key: type,
+                        key: cacheKey,
                         value: currentSetters);
                 }
 
-                result = setters[type];
+                result = currentSetters;
             }
 
             return result;

@@ -1,47 +1,40 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Xml.Serialization;
+using System.Xml;
 using GraphML;
-using GraphMLReaderWriter.Factories;
 
 namespace GraphMLReaderWriter
 {
+    /// <summary>
+    /// Reads GraphML files into objects of type <typeparamref name="T"/>. The instance holds no state
+    /// between calls of <see cref="Load(string)"/>.
+    /// </summary>
     public class Reader<T>
         where T : class
     {
         #region Private Fields
 
-        private readonly DataLabelSetterFactory dataLabelSetterFactory;
-        private readonly DataTextSetterFactory dataTextSetterFactory;
-        private readonly EdgesSetterFactory edgesSetterFactory;
         private readonly Encoding encoding;
-        private readonly NodesSetterFactory<T> nodesSetterFactory;
 
         #endregion Private Fields
 
         #region Public Constructors
 
+        /// <summary>
+        /// Creates a reader which detects the encoding from the byte order mark or the XML declaration of the file.
+        /// </summary>
         public Reader()
-            : this(Encoding.UTF8)
+            : this(encoding: default)
         { }
 
+        /// <summary>
+        /// Creates a reader which reads the file with the given encoding. If the encoding is null,
+        /// it is detected from the byte order mark or the XML declaration of the file.
+        /// </summary>
         public Reader(Encoding encoding)
         {
             this.encoding = encoding;
-
-            dataTextSetterFactory = new DataTextSetterFactory();
-            dataLabelSetterFactory = new DataLabelSetterFactory();
-
-            nodesSetterFactory = new NodesSetterFactory<T>(
-                dataTextSetterFactory: dataTextSetterFactory,
-                dataLabelSetterFactory: dataLabelSetterFactory,
-                nodesGetter: GetNodes);
-
-            edgesSetterFactory = new EdgesSetterFactory(
-                dataSetterFactory: dataTextSetterFactory);
         }
 
         #endregion Public Constructors
@@ -50,83 +43,41 @@ namespace GraphMLReaderWriter
 
         public T Load(string path)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
             var graphML = GetGraphML(path);
-            var result = GetContent(graphML);
+
+            var reader = new ContentReader<T>();
+            var result = reader.GetContent(graphML);
 
             return result;
         }
 
         #endregion Public Methods
 
-        #region Internal Methods
-
-        internal IDictionary<string, object> GetNodes(GraphType[] graphs, Type type, object output)
-        {
-            var result = default(IDictionary<string, object>);
-
-            var nodesSetter = nodesSetterFactory.Get(type);
-
-            if (nodesSetter != default)
-            {
-                result = nodesSetter.Invoke(
-                    arg1: graphs,
-                    arg2: output);
-
-                if (result?.Any() ?? false)
-                {
-                    var edgesSetter = edgesSetterFactory.Get(type);
-
-                    if (edgesSetter != default)
-                    {
-                        edgesSetter.Invoke(
-                            arg1: graphs,
-                            arg2: result,
-                            arg3: output);
-                    }
-                }
-            }
-
-            return result;
-        }
-
-        #endregion Internal Methods
-
         #region Private Methods
 
-        private T GetContent(GraphmlType graphML)
+        private static GraphmlType Deserialize(Stream stream, Encoding encoding)
         {
-            var output = default(T);
-
-            var graph = graphML.Graph;
-
-            if (graph != default)
+            var settings = new XmlReaderSettings
             {
-                dataTextSetterFactory.Initialize(graphML);
-                dataLabelSetterFactory.Initialize(graphML);
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = default,
+            };
 
-                output = Activator.CreateInstance<T>();
-
-                var dataSetters = dataTextSetterFactory.Get(
-                    type: typeof(T),
-                    keyForType: KeyForType.Graph);
-
-                GetNodes(
-                    graphs: graph,
-                    type: typeof(T),
-                    output: output);
-
-                if (dataSetters?.Any() ?? false)
-                {
-                    foreach (var dataSetter in dataSetters)
-                    {
-                        dataSetter.Invoke(
-                            arg1: graph,
-                            arg2: output);
-                    }
-                }
+            if (encoding == default)
+            {
+                using var xmlReader = XmlReader.Create(stream, settings);
+                
+                return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
             }
-
-            return output;
+            else
+            {
+                using var streamReader = new StreamReader(stream, encoding);
+                using var xmlReader = XmlReader.Create(streamReader, settings);
+                
+                return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
+            }
         }
 
         private GraphmlType GetGraphML(string path)
@@ -138,17 +89,11 @@ namespace GraphMLReaderWriter
                     fileName: path);
             }
 
-            var result = default(GraphmlType);
-
-            using (var reader = new StreamReader(
-                path: path,
-                encoding: encoding))
-            {
-                var serializer = new XmlSerializer(typeof(GraphmlType));
-                result = serializer.Deserialize(reader) as GraphmlType;
-            }
-
-            return result;
+            using var stream = File.OpenRead(path);
+            
+            return Deserialize(
+                stream: stream,
+                encoding: encoding);
         }
 
         #endregion Private Methods

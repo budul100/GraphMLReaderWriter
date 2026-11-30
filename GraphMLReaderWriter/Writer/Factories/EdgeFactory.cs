@@ -32,19 +32,11 @@ namespace GraphMLReaderWriter.Factories
 
         public override EdgeType GetContent(object input)
         {
-            var source = sourceIdGetter.Invoke(input);
+            var source = sourceIdGetter.Invoke(input)
+                ?? throw new InvalidOperationException($"The edge {input} has no source.");
 
-            if (source == default)
-            {
-                throw new ApplicationException($"The edge {input} has no source.");
-            }
-
-            var target = targetIdGetter.Invoke(input);
-
-            if (target == default)
-            {
-                throw new ApplicationException($"The edge {input} has no target.");
-            }
+            var target = targetIdGetter.Invoke(input)
+                ?? throw new InvalidOperationException($"The edge {input} has no target.");
 
             var content = new EdgeType
             {

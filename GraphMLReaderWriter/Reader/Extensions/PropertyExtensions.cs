@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Reflection;
 
 namespace GraphMLReaderWriter.Extensions
@@ -19,32 +18,32 @@ namespace GraphMLReaderWriter.Extensions
         {
             if (items?.Count > 0)
             {
-                var methode = property.PropertyType.IsListType()
-                    ? items.GetType().GetMethod("ToList")
-                    : items.GetType().GetMethod("ToArray");
+                var propertyType = property.PropertyType;
 
-                var value = methode.Invoke(
-                    obj: items,
-                    parameters: default);
+                if (propertyType.IsArray)
+                {
+                    var array = Array.CreateInstance(
+                        elementType: propertyType.GetElementType(),
+                        length: items.Count);
 
-                property.SetValue(
-                    obj: obj,
-                    value: value);
+                    items.CopyTo(
+                        array: array,
+                        index: 0);
+
+                    property.SetValue(
+                        obj: obj,
+                        value: array);
+                }
+                else
+                {
+                    // The list type is validated by TypeExtensions.GetListType
+                    property.SetValue(
+                        obj: obj,
+                        value: items);
+                }
             }
         }
 
         #endregion Public Methods
-
-        #region Private Methods
-
-        private static bool IsListType(this Type type)
-        {
-            var result = type.IsGenericType
-                && type.GetGenericTypeDefinition() == typeof(IList<>);
-
-            return result;
-        }
-
-        #endregion Private Methods
     }
 }

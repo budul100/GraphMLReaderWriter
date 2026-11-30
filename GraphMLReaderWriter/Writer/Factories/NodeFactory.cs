@@ -10,7 +10,9 @@ namespace GraphMLReaderWriter.Factories
     {
         #region Private Fields
 
-        private readonly GraphFactory graphFactory;
+        // Created on demand: a node class can contain nodes of its own type, an eager
+        // creation would never end for such types.
+        private readonly Lazy<GraphFactory> graphFactory;
 
         #endregion Private Fields
 
@@ -19,9 +21,11 @@ namespace GraphMLReaderWriter.Factories
         public NodeFactory(Type type, DataFactory dataFactory)
             : base(type: type, dataFactory: dataFactory, forType: KeyForType.Node)
         {
-            graphFactory = new GraphFactory(
-                type: type,
-                dataFactory: dataFactory);
+            graphFactory = new Lazy<GraphFactory>(
+                () => new GraphFactory(
+                    type: type,
+                    dataFactory: dataFactory,
+                    isRoot: false));
         }
 
         #endregion Public Constructors
@@ -30,11 +34,18 @@ namespace GraphMLReaderWriter.Factories
 
         public override NodeType GetContent(object input)
         {
+            var id = idGetter.Invoke(input);
+            var graph = GetGraph(
+                input: input,
+                nodeId: id);
+
             var content = new NodeType
             {
-                Id = idGetter.Invoke(input),
+                Id = id,
                 Data = GetDatas(input).ToArray(),
-                Graph = GetGraph(input).ToArray(),
+                Graph = graph != default
+                    ? [graph]
+                    : [],
             };
 
             return content;
@@ -57,19 +68,20 @@ namespace GraphMLReaderWriter.Factories
             }
         }
 
-        private IEnumerable<GraphType> GetGraph(object input)
+        private GraphType GetGraph(object input, string nodeId)
         {
-            var result = default(GraphType);
+            var graph = graphFactory.Value.GetContent(input);
 
-            var graph = graphFactory.GetContent(input);
-
-            if ((graph?.Node?.Any() ?? false)
-                || (graph?.Edge?.Any() ?? false))
+            if (graph.Node.Length > 0
+                || graph.Edge.Length > 0)
             {
-                result = graph;
+                // The id of a nested graph must differ from the id of its node
+                graph.Id = $"{nodeId}:";
+
+                return graph;
             }
 
-            yield return result;
+            return default;
         }
 
         #endregion Private Methods

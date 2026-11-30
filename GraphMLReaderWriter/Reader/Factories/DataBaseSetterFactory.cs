@@ -5,16 +5,12 @@ using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
-using TB.ComponentModel;
 
 namespace GraphMLReaderWriter.Factories
 {
     internal abstract class DataBaseSetterFactory
     {
         #region Protected Fields
-
-        protected readonly IDictionary<Type, IEnumerable<Action<object, object>>> setters =
-            new Dictionary<Type, IEnumerable<Action<object, object>>>();
 
         protected IEnumerable<KeyType> keys;
 
@@ -46,21 +42,18 @@ namespace GraphMLReaderWriter.Factories
 
                     if (key != default)
                     {
-                        var attributeType = attributeProperty.PropertyType;
+                        var textGetter = textGetterGetter?.Invoke(key);
 
-                        if (!setters.ContainsKey(attributeType))
+                        if (textGetter != default)
                         {
-                            var textGetter = textGetterGetter?.Invoke(key);
+                            var attributeType = attributeProperty.PropertyType;
 
-                            if (textGetter != default)
-                            {
-                                yield return (element, output) => SetAttribute(
-                                    element: element,
-                                    attributeProperty: attributeProperty,
-                                    attributeType: attributeType,
-                                    textGetter: textGetter,
-                                    output: output);
-                            }
+                            yield return (element, output) => SetAttribute(
+                                element: element,
+                                attributeProperty: attributeProperty,
+                                attributeType: attributeType,
+                                textGetter: textGetter,
+                                output: output);
                         }
                     }
                 }
@@ -71,7 +64,7 @@ namespace GraphMLReaderWriter.Factories
 
         #region Private Methods
 
-        private void SetAttribute(object element, PropertyInfo attributeProperty, Type attributeType,
+        private static void SetAttribute(object element, PropertyInfo attributeProperty, Type attributeType,
             Func<object, string> textGetter, object output)
         {
             if (element != default)
@@ -80,20 +73,25 @@ namespace GraphMLReaderWriter.Factories
 
                 if (!string.IsNullOrWhiteSpace(text))
                 {
-                    if (attributeType == typeof(string) || attributeType == typeof(object))
-                    {
-                        attributeProperty.SetValue(
-                            obj: output,
-                            value: text);
-                    }
-                    else
-                    {
-                        var converted = text.To(attributeType);
+                    var value = default(object);
 
-                        attributeProperty.SetValue(
-                            obj: output,
-                            value: converted);
+                    try
+                    {
+                        value = text.ToType(attributeType);
                     }
+                    catch (Exception exception) when (exception is FormatException
+                        || exception is InvalidCastException
+                        || exception is OverflowException
+                        || exception is ArgumentException)
+                    {
+                        throw new FormatException(
+                            message: $"The value '{text}' cannot be converted to {attributeType.Name} for the property {attributeProperty.Name}.",
+                            innerException: exception);
+                    }
+
+                    attributeProperty.SetValue(
+                        obj: output,
+                        value: value);
                 }
             }
         }

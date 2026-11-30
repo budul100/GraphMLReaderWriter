@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using GraphMLReaderWriterTests.Models;
 
@@ -44,7 +45,7 @@ namespace GraphMLReaderWriterTests.Commons
 
             var area = new Area("BC")
             {
-                Points = new Point[] { pointB, pointC }
+                Points = [pointB, pointC]
             };
 
             var locations = new Place[] { pointA, area };
@@ -60,6 +61,22 @@ namespace GraphMLReaderWriterTests.Commons
                 Links = links,
                 Places = locations,
             };
+        }
+
+        protected static void RunWithCulture(string cultureName, Action action)
+        {
+            var previous = CultureInfo.CurrentCulture;
+
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo(cultureName);
+
+                action.Invoke();
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
         }
 
         protected string CreateTempFile()

@@ -9,30 +9,17 @@ using GraphMLReaderWriter.Extensions;
 
 namespace GraphMLReaderWriter.Factories
 {
-    internal class NodesSetterFactory<T>
-        where T : class
+    internal class NodesSetterFactory(DataTextSetterFactory dataTextSetterFactory, DataLabelSetterFactory dataLabelSetterFactory,
+        Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter)
     {
-        #region Private Fields
 
-        private readonly DataLabelSetterFactory dataLabelSetterFactory;
-        private readonly DataTextSetterFactory dataTextSetterFactory;
+        #region Private Fields
 
         private readonly IDictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters =
             new Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>>();
 
-        private readonly Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter;
-
         #endregion Private Fields
-
         #region Public Constructors
-
-        public NodesSetterFactory(DataTextSetterFactory dataTextSetterFactory, DataLabelSetterFactory dataLabelSetterFactory,
-            Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter)
-        {
-            this.dataTextSetterFactory = dataTextSetterFactory;
-            this.dataLabelSetterFactory = dataLabelSetterFactory;
-            this.nodesGetter = nodesGetter;
-        }
 
         #endregion Public Constructors
 
@@ -40,31 +27,13 @@ namespace GraphMLReaderWriter.Factories
 
         public Func<GraphType[], object, IDictionary<string, object>> Get(Type type)
         {
-            var result = default(Func<GraphType[], object, IDictionary<string, object>>);
-
-            var nodesProperty = type.GetProperty<NodesAttribute>();
-
-            if (nodesProperty?.GetSetMethod() != default)
+            if (!getters.TryGetValue(type, out var result))
             {
-                var propertyType = nodesProperty.PropertyType;
+                result = CreateGetter(type);
 
-                if (!getters.ContainsKey(propertyType))
-                {
-                    var nodesType = propertyType.GetItemType(
-                        mustBeInstantiable: true);
-                    var nodesList = propertyType.GetAsList();
-
-                    getters.Add(
-                        key: propertyType,
-                        value: (graphs, output) => GetNodes(
-                            graphs: graphs,
-                            nodesProperty: nodesProperty,
-                            nodesType: nodesType,
-                            nodesList: nodesList,
-                            output: output));
-                }
-
-                result = getters[propertyType];
+                getters.Add(
+                    key: type,
+                    value: result);
             }
 
             return result;
@@ -74,26 +43,52 @@ namespace GraphMLReaderWriter.Factories
 
         #region Private Methods
 
+        private Func<GraphType[], object, IDictionary<string, object>> CreateGetter(Type type)
+        {
+            var nodesProperty = type.GetProperty<NodesAttribute>();
+
+            if (nodesProperty?.GetSetMethod() != default)
+            {
+                var propertyType = nodesProperty.PropertyType;
+
+                var nodesType = propertyType.GetItemType(
+                    mustBeInstantiable: true);
+                var listType = propertyType.GetListType();
+
+                return (graphs, output) => GetNodes(
+                    graphs: graphs,
+                    nodesProperty: nodesProperty,
+                    nodesType: nodesType,
+                    listType: listType,
+                    output: output);
+            }
+
+            return default;
+        }
+
         private IDictionary<string, object> GetNodes(GraphType[] graphs, PropertyInfo nodesProperty, Type nodesType,
-            IList nodesList, object output)
+            Type listType, object output)
         {
             var result = new Dictionary<string, object>();
 
             if (graphs?.Any() ?? false)
             {
+                // A new list per call, otherwise the nodes of different parents would be mixed up
+                var nodesList = (IList)Activator.CreateInstance(listType);
+
+                // TO DO: If graph.Node[].Graph != default, then the Node is a group => new attribute [Groups]
+                // => There must be a nodesType and a groupsType
+                var dataTextSetters = dataTextSetterFactory.Get(
+                    type: nodesType,
+                    keyForType: KeyForType.Node);
+
+                var dataLabelSetters = dataLabelSetterFactory.Get(
+                    type: nodesType);
+
                 foreach (var graph in graphs)
                 {
                     if (graph.Node?.Any() ?? false)
                     {
-                        // TO DO: If graph.Node[].Graph != default, then the Node is a group => new attribute [Groups]
-                        // => There must be a nodesType and a groupsType
-                        var dataTextSetters = dataTextSetterFactory.Get(
-                            type: nodesType,
-                            keyForType: KeyForType.Node);
-
-                        var dataLabelSetters = dataLabelSetterFactory.Get(
-                            type: nodesType);
-
                         foreach (var node in graph.Node)
                         {
                             var content = Activator.CreateInstance(nodesType);
@@ -142,12 +137,12 @@ namespace GraphMLReaderWriter.Factories
                                 key: node.Id,
                                 value: content);
                         }
-
-                        nodesProperty.SetCollection(
-                            obj: output,
-                            items: nodesList);
                     }
                 }
+
+                nodesProperty.SetCollection(
+                    obj: output,
+                    items: nodesList);
             }
 
             return result;

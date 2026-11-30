@@ -10,6 +10,13 @@ namespace GraphMLReaderWriter.Factories
     internal class DataLabelSetterFactory
         : DataBaseSetterFactory
     {
+        #region Private Fields
+
+        private readonly IDictionary<Type, Action<object, object>[]> setters =
+            new Dictionary<Type, Action<object, object>[]>();
+
+        #endregion Private Fields
+
         #region Public Methods
 
         public IEnumerable<Action<object, object>> Get(Type type)
@@ -18,9 +25,9 @@ namespace GraphMLReaderWriter.Factories
 
             if (keys?.Any() ?? false)
             {
-                if (!setters.ContainsKey(type))
+                if (!setters.TryGetValue(type, out var currentSetters))
                 {
-                    var currentSetters = GetSetters<NodeLabelAttribute>(
+                    currentSetters = GetSetters<NodeLabelAttribute>(
                         type: type,
                         keyGetter: _ => GetKey(),
                         textGetterGetter: k => k.GetLabelTextGetter()).ToArray();
@@ -30,7 +37,7 @@ namespace GraphMLReaderWriter.Factories
                         value: currentSetters);
                 }
 
-                result = setters[type];
+                result = currentSetters;
             }
 
             return result;

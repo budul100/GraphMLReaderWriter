@@ -1,18 +1,11 @@
 using System;
 using System.Linq;
-using System.Xml.Serialization;
 using GraphML;
 
 namespace GraphMLReaderWriter.Extensions
 {
     internal static class KeyExtensions
     {
-        #region Private Fields
-
-        private static readonly XmlSerializer shapeNodeSerializer = new XmlSerializer(typeof(YEd.ShapeNodeType));
-
-        #endregion Private Fields
-
         #region Public Methods
 
         public static Func<object, string> GetLabelTextGetter(this GraphML.KeyType key)

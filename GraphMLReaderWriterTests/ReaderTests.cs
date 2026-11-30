@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using GraphMLReaderWriter;
 using GraphMLReaderWriterTests.Commons;
 using GraphMLReaderWriterTests.Models;
@@ -14,17 +15,82 @@ namespace GraphMLReaderWriterTests
         #region Public Methods
 
         [Fact]
+        public void Load_EdgeWithUnknownNode_ThrowsInvalidDataException()
+        {
+            var path = CreateTempFile();
+
+            var pointA = new Point("A");
+            var pointZ = new Point("Z");
+
+            var input = new Network
+            {
+                Links = [new Link(pointA, pointZ)],
+                Places = [pointA],
+            };
+
+            new Writer<Network>().Save(
+                input: input,
+                path: path);
+
+            var reader = new Reader<Network>();
+
+            Assert.Throws<InvalidDataException>(() => reader.Load(path));
+        }
+
+        [Fact]
+        public void Load_Latin1DeclaredFile_ReadsUmlauts()
+        {
+            var path = CreateTempFile();
+
+            var input = new Catalog
+            {
+                Items = [new Item { Code = "A1" }],
+                Title = "Müller",
+            };
+
+            new Writer<Catalog>().Save(
+                input: input,
+                path: path);
+
+            var declaration = "encoding=\"utf-8\"";
+            var text = File.ReadAllText(path);
+
+            Assert.Contains(declaration, text);
+
+            File.WriteAllText(
+                path: path,
+                contents: text.Replace(declaration, "encoding=\"iso-8859-1\""),
+                encoding: Encoding.Latin1);
+
+            var output = new Reader<Catalog>().Load(path);
+
+            Assert.Equal("Müller", output.Title);
+        }
+
+        [Fact]
+        public void Load_SameReaderTwice_ReturnsEqualResults()
+        {
+            var path = GetSamplePath();
+
+            var reader = new Reader<Network>();
+
+            var first = reader.Load(path);
+            var second = reader.Load(path);
+
+            Assert.Equal(first.Places.Length, second.Places.Length);
+            Assert.Equal(first.Places[1].Points.Length, second.Places[1].Points.Length);
+            Assert.Equal(first.Links.Length, second.Links.Length);
+        }
+
+        [Fact]
         public void Load_YEdSample_ReturnsPlacesAndLinks()
         {
-            var path = Path.Combine(
-                path1: AppContext.BaseDirectory,
-                path2: "Samples",
-                path3: "Example_yEd.graphml");
+            var path = GetSamplePath();
 
             var reader = new Reader<Network>();
             var output = reader.Load(path);
 
-            Assert.True(output.Places.Length == 2);
+            Assert.Equal(2, output.Places.Length);
             Assert.True(output.Places[1].Points[1].IsImportant);
             Assert.True(output.Places.All(l => l.Abbreviation.Length > 0));
 
@@ -39,5 +105,17 @@ namespace GraphMLReaderWriterTests
         }
 
         #endregion Public Methods
+
+        #region Private Methods
+
+        private static string GetSamplePath()
+        {
+            return Path.Combine(
+                path1: AppContext.BaseDirectory,
+                path2: "Samples",
+                path3: "Example_yEd.graphml");
+        }
+
+        #endregion Private Methods
     }
 }

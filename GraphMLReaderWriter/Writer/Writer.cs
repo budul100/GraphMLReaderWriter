@@ -1,13 +1,17 @@
-using System.Collections.Generic;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Xml.Serialization;
 using GraphML;
 using GraphMLReaderWriter.Factories;
 
 namespace GraphMLReaderWriter
 {
+    /// <summary>
+    /// Writes objects of type <typeparamref name="T"/> into GraphML files. An instance keeps caches
+    /// and the ids of the file which is currently written, so it must not be used by several threads
+    /// at the same time. Use one instance per thread instead.
+    /// </summary>
     public class Writer<T>
     {
         #region Private Fields
@@ -15,7 +19,6 @@ namespace GraphMLReaderWriter
         private readonly DataFactory dataFactory;
         private readonly Encoding encoding;
         private readonly GraphFactory graphFactory;
-        private readonly XmlSerializer serializer;
 
         #endregion Private Fields
 
@@ -32,9 +35,8 @@ namespace GraphMLReaderWriter
             dataFactory = new DataFactory();
             graphFactory = new GraphFactory(
                 type: typeof(T),
-                dataFactory: dataFactory);
-
-            serializer = new XmlSerializer(typeof(GraphmlType));
+                dataFactory: dataFactory,
+                isRoot: true);
         }
 
         #endregion Public Constructors
@@ -43,6 +45,9 @@ namespace GraphMLReaderWriter
 
         public GraphmlType Save(T input, string path)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
             var result = GetContent(input);
 
             using (var writer = new StreamWriter(
@@ -50,7 +55,7 @@ namespace GraphMLReaderWriter
                 append: false,
                 encoding: encoding))
             {
-                serializer.Serialize(
+                Serializers.Graph.Serialize(
                     textWriter: writer,
                     o: result);
             }
@@ -64,20 +69,17 @@ namespace GraphMLReaderWriter
 
         private GraphmlType GetContent(T input)
         {
-            BaseFactory.Initialize();
+            dataFactory.Reset();
+
+            var graph = graphFactory.GetContent(input);
 
             var content = new GraphmlType
             {
-                Graph = GetGraph(input).ToArray(),
+                Graph = [graph],
                 Key = dataFactory.Keys.ToArray(),
             };
 
             return content;
-        }
-
-        private IEnumerable<GraphType> GetGraph(T input)
-        {
-            yield return graphFactory.GetContent(input);
         }
 
         #endregion Private Methods

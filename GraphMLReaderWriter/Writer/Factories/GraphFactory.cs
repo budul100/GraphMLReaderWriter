@@ -13,15 +13,22 @@ namespace GraphMLReaderWriter.Factories
         #region Private Fields
 
         private readonly Func<object, IEnumerable<EdgeType>> edgesGetter;
+        private readonly bool isRoot;
         private readonly Func<object, IEnumerable<NodeType>> nodesGetter;
 
         #endregion Private Fields
 
         #region Public Constructors
 
-        public GraphFactory(Type type, DataFactory dataFactory)
-            : base(type: type, dataFactory: dataFactory, forType: KeyForType.Graph)
+        /// <summary>
+        /// The root graph covers the data and the id of the graph class. Graphs nested in a node
+        /// are created from the node class, whose data belongs to the node and not to the graph.
+        /// </summary>
+        public GraphFactory(Type type, DataFactory dataFactory, bool isRoot)
+            : base(type: type, dataFactory: dataFactory, forType: KeyForType.Graph, includesData: isRoot)
         {
+            this.isRoot = isRoot;
+
             var nodesFactoryGetter = GetNodeFactoryGetter(dataFactory);
             nodesGetter = type.GetItemsGetter<NodesAttribute, NodeType>(nodesFactoryGetter);
 
@@ -35,9 +42,13 @@ namespace GraphMLReaderWriter.Factories
 
         public override GraphType GetContent(object input)
         {
+            // The order matters: it defines the generated ids
             var content = new GraphType
             {
-                Id = idGetter.Invoke(input),
+                Id = isRoot
+                    ? idGetter.Invoke(input)
+                    : default,
+                Data = GetData(input).ToArray(),
                 Edge = GetEdges(input).ToArray(),
                 Node = GetNodes(input).ToArray(),
             };
@@ -63,30 +74,47 @@ namespace GraphMLReaderWriter.Factories
                 dataFactory: dataFactory);
         }
 
+        private IEnumerable<DataType> GetData(object input)
+        {
+            foreach (var dataGetter in dataGetters)
+            {
+                var data = dataGetter.Invoke(input);
+
+                if (data != default)
+                {
+                    yield return data;
+                }
+            }
+        }
+
         private IEnumerable<EdgeType> GetEdges(object input)
         {
-            var edges = edgesGetter?.Invoke(input)?
-                .Where(e => e != default).ToArray();
+            var edges = edgesGetter?.Invoke(input);
 
-            if (edges?.Any() ?? false)
+            if (edges != default)
             {
                 foreach (var edge in edges)
                 {
-                    yield return edge;
+                    if (edge != default)
+                    {
+                        yield return edge;
+                    }
                 }
             }
         }
 
         private IEnumerable<NodeType> GetNodes(object input)
         {
-            var nodes = nodesGetter?.Invoke(input)?
-                .Where(n => n != default).ToArray();
+            var nodes = nodesGetter?.Invoke(input);
 
-            if (nodes?.Any() ?? false)
+            if (nodes != default)
             {
                 foreach (var node in nodes)
                 {
-                    yield return node;
+                    if (node != default)
+                    {
+                        yield return node;
+                    }
                 }
             }
         }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
+using GraphMLReaderWriter.Extensions;
 
 namespace GraphMLReaderWriter.Factories
 {
@@ -17,6 +18,11 @@ namespace GraphMLReaderWriter.Factories
 
         #region Public Properties
 
+        /// <summary>
+        /// The ids used in the graph which is currently written. Cleared by <see cref="Reset"/>.
+        /// </summary>
+        public ISet<string> Ids { get; } = new HashSet<string>();
+
         public IList<KeyType> Keys { get; } = new List<KeyType>();
 
         #endregion Public Properties
@@ -25,12 +31,11 @@ namespace GraphMLReaderWriter.Factories
 
         public IEnumerable<Func<object, DataType>> GetDataGetters(Type type, KeyForType forType = KeyForType.All)
         {
-            var properties = type.GetProperties()
-                .Where(p => p.GetCustomAttribute(typeof(DataAttribute)) != default).ToArray();
+            var properties = type.GetProperties<DataAttribute>().ToArray();
 
             foreach (var property in properties)
             {
-                var name = (property.GetCustomAttribute(typeof(DataAttribute)) as DataAttribute)?.Name
+                var name = property.GetAttribute<DataAttribute>()?.Name
                     ?? property.Name;
 
                 var key = GetKey(
@@ -43,6 +48,11 @@ namespace GraphMLReaderWriter.Factories
                     property: property,
                     key: key);
             }
+        }
+
+        public void Reset()
+        {
+            Ids.Clear();
         }
 
         #endregion Public Methods
@@ -66,23 +76,25 @@ namespace GraphMLReaderWriter.Factories
 
         private static KeyTypeType GetKeyType(Type type)
         {
-            if (type == typeof(bool))
+            var target = Nullable.GetUnderlyingType(type) ?? type;
+
+            if (target == typeof(bool))
             {
                 return KeyTypeType.Boolean;
             }
-            else if (type == typeof(double))
+            else if (target == typeof(double))
             {
                 return KeyTypeType.Double;
             }
-            else if (type == typeof(float))
+            else if (target == typeof(float))
             {
                 return KeyTypeType.Float;
             }
-            else if (type == typeof(int))
+            else if (target == typeof(int))
             {
                 return KeyTypeType.Int;
             }
-            else if (type == typeof(long))
+            else if (target == typeof(long))
             {
                 return KeyTypeType.Long;
             }
@@ -94,7 +106,7 @@ namespace GraphMLReaderWriter.Factories
 
         private static IEnumerable<string> GetValue(object input, PropertyInfo property)
         {
-            var value = property.GetValue(input)?.ToString();
+            var value = property.GetValue(input).ToInvariantText();
 
             if (!string.IsNullOrWhiteSpace(value))
             {

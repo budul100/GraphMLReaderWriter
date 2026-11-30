@@ -12,16 +12,6 @@ namespace GraphMLReaderWriter.Extensions
     {
         #region Public Methods
 
-        public static IList GetAsList(this Type type)
-        {
-            var itemType = type.GetItemType();
-            var listType = typeof(List<>).MakeGenericType(itemType);
-
-            var result = Activator.CreateInstance(listType) as IList;
-
-            return result;
-        }
-
         public static Func<object, string> GetAttributeGetter<T>(this Type type, bool isMandatory = false)
             where T : Attribute
         {
@@ -29,7 +19,7 @@ namespace GraphMLReaderWriter.Extensions
                 isMandatory: isMandatory);
 
             return (input) => input != default
-                ? property?.GetValue(input)?.ToString()
+                ? property?.GetValue(input).ToInvariantText()
                 : default;
         }
 
@@ -57,14 +47,31 @@ namespace GraphMLReaderWriter.Extensions
 
         public static Type GetItemType(this Type type, bool mustBeInstantiable = false)
         {
-            var result = type.GetGenericArguments().FirstOrDefault()
-                ?? type.GetElementType();
+            var result = type.GetCollectionItemType()
+                ?? throw new InvalidOperationException(
+                    $"The type {type.Name} is not a supported collection type.");
 
             if (mustBeInstantiable
                 && (result.IsAbstract || result.GetConstructor(Type.EmptyTypes) == default))
             {
                 throw new InvalidOperationException(
                     $"The type {result.Name} cannot be an abstract type and must have a parameterless constructor.");
+            }
+
+            return result;
+        }
+
+        public static Type GetListType(this Type type)
+        {
+            var itemType = type.GetItemType();
+            var result = typeof(List<>).MakeGenericType(itemType);
+
+            if (!type.IsArray
+                && !type.IsAssignableFrom(result))
+            {
+                throw new NotSupportedException(
+                    $"The collection type {type.Name} is not supported. "
+                    + "Use an array, List<T> or one of the interfaces IList<T>, ICollection<T>, IEnumerable<T> or IReadOnlyList<T>.");
             }
 
             return result;
@@ -79,7 +86,7 @@ namespace GraphMLReaderWriter.Extensions
             var nodeIdGetter = property.PropertyType.GetAttributeGetter<IdAttribute>(
                 isMandatory: true);
 
-            return (input) => nodeIdGetter?.Invoke(property?.GetValue(input))?.ToString();
+            return (input) => nodeIdGetter.Invoke(property.GetValue(input));
         }
 
         public static IEnumerable<PropertyInfo> GetProperties<T>(this Type type, bool isMandatory = false)
@@ -97,7 +104,7 @@ namespace GraphMLReaderWriter.Extensions
                 throw new TypeLoadException($"There is no property marked with {typeof(T)} in {type} type.");
             }
 
-            return Enumerable.Empty<PropertyInfo>();
+            return [];
         }
 
         public static PropertyInfo GetProperty<T>(this Type type, bool isMandatory = false)
@@ -117,15 +124,32 @@ namespace GraphMLReaderWriter.Extensions
 
         #region Private Methods
 
+        private static Type GetCollectionItemType(this Type type)
+        {
+            if (type.IsArray)
+            {
+                return type.GetElementType();
+            }
+
+            var enumerableType = type.IsGenericType
+                && type.GetGenericTypeDefinition() == typeof(IEnumerable<>)
+                    ? type
+                    : type.GetInterfaces().FirstOrDefault(i => i.IsGenericType
+                        && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
+
+            return enumerableType?.GetGenericArguments()[0];
+        }
+
         private static IEnumerable<T> GetContents<T>(this object input, PropertyInfo property, ContentFactory<T> factory)
         {
-            var contents = (Array)property.GetValue(input);
-
-            if ((contents?.Length ?? 0) > 0)
+            if (property.GetValue(input) is IEnumerable contents)
             {
                 foreach (var content in contents)
                 {
-                    yield return factory.GetContent(content);
+                    if (content != default)
+                    {
+                        yield return factory.GetContent(content);
+                    }
                 }
             }
         }

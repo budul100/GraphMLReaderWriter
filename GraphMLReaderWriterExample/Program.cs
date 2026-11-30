@@ -80,8 +80,8 @@ namespace GraphMLReaderWriterExample
 
             var graph = new Graph
             {
-                Edges = new Edge[] { edgeAB, edgeAC },
-                Nodes = new Node[] { nodeA, nodeB, nodeC },
+                Edges = [edgeAB, edgeAC],
+                Nodes = [nodeA, nodeB, nodeC],
             };
 
             return graph;
