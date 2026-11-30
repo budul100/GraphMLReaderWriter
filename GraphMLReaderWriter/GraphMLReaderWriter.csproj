@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Keep the version a literal x.y.z, Publish.ps1 reads and bumps it -->
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <PackageId>budul.GraphMLReaderWriter</PackageId>
     <Description>Serialization of objects into GraphML files and deserialization of GraphML files back into objects.</Description>
     <PackageTags>GraphML;Writer;Reader;Serialization;Deserialization</PackageTags>
