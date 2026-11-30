@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 
-namespace GraphMLWriter.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal class DataFactory
     {

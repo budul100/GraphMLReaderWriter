@@ -1,6 +1,6 @@
-﻿using GraphMLReaderWriter.Attributes;
+using GraphMLReaderWriter.Attributes;
 
-namespace GraphMLWriterTest.Models
+namespace GraphMLReaderWriterTests.Models
 {
     public class Place
     {

@@ -1,14 +1,13 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GraphML;
-using GraphMLReader.Extensions;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReader.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal class EdgesSetterFactory
     {
@@ -53,19 +52,17 @@ namespace GraphMLReader.Factories
                     var targetProperty = edgesType.GetProperty<TargetAttribute>(
                         isMandatory: true);
 
-                    void setter(GraphType[] graphs, IDictionary<string, object> nodes, object output) => SetEdges(
-                        graphs: graphs,
-                        nodes: nodes,
-                        edgesProperty: edgesProperty,
-                        sourceProperty: sourceProperty,
-                        targetProperty: targetProperty,
-                        edgesType: edgesType,
-                        edgesList: edgesList,
-                        output: output);
-
                     setters.Add(
                         key: propertyType,
-                        value: setter);
+                        value: (graphs, nodes, output) => SetEdges(
+                            graphs: graphs,
+                            nodes: nodes,
+                            edgesProperty: edgesProperty,
+                            sourceProperty: sourceProperty,
+                            targetProperty: targetProperty,
+                            edgesType: edgesType,
+                            edgesList: edgesList,
+                            output: output));
                 }
 
                 result = setters[propertyType];

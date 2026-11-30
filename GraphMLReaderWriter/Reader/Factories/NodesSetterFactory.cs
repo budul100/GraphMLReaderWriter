@@ -1,14 +1,13 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GraphML;
-using GraphMLReader.Extensions;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReader.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal class NodesSetterFactory<T>
         where T : class
@@ -55,16 +54,14 @@ namespace GraphMLReader.Factories
                         mustBeInstantiable: true);
                     var nodesList = propertyType.GetAsList();
 
-                    IDictionary<string, object> getter(GraphType[] graphs, object output) => GetNodes(
-                        graphs: graphs,
-                        nodesProperty: nodesProperty,
-                        nodesType: nodesType,
-                        nodesList: nodesList,
-                        output: output);
-
                     getters.Add(
                         key: propertyType,
-                        value: getter);
+                        value: (graphs, output) => GetNodes(
+                            graphs: graphs,
+                            nodesProperty: nodesProperty,
+                            nodesType: nodesType,
+                            nodesList: nodesList,
+                            output: output));
                 }
 
                 result = getters[propertyType];

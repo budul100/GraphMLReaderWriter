@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace GraphMLReader.Extensions
+namespace GraphMLReaderWriter.Extensions
 {
-    public static class PropertyExtensions
+    internal static class PropertyExtensions
     {
         #region Public Methods
 

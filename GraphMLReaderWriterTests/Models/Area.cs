@@ -1,4 +1,4 @@
-﻿namespace GraphMLWriterTest.Models
+namespace GraphMLReaderWriterTests.Models
 {
     public class Area
         : Place

@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GraphMLReaderWriter.Attributes;
-using GraphMLWriter.Factories;
+using GraphMLReaderWriter.Factories;
 
 namespace GraphMLReaderWriter.Extensions
 {
@@ -61,7 +61,7 @@ namespace GraphMLReaderWriter.Extensions
                 ?? type.GetElementType();
 
             if (mustBeInstantiable
-                && (result.GetTypeInfo().IsAbstract || result.GetConstructor(Type.EmptyTypes) == default))
+                && (result.IsAbstract || result.GetConstructor(Type.EmptyTypes) == default))
             {
                 throw new InvalidOperationException(
                     $"The type {result.Name} cannot be an abstract type and must have a parameterless constructor.");

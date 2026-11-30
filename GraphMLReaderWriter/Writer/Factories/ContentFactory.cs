@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GraphML;
 
-namespace GraphMLWriter.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal abstract class ContentFactory<T>
         : BaseFactory

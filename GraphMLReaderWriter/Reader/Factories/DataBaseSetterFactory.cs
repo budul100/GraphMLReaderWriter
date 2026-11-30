@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -7,7 +7,7 @@ using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 using TB.ComponentModel;
 
-namespace GraphMLReader.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal abstract class DataBaseSetterFactory
     {
@@ -54,14 +54,12 @@ namespace GraphMLReader.Factories
 
                             if (textGetter != default)
                             {
-                                void result(object element, object output) => SetAttribute(
+                                yield return (element, output) => SetAttribute(
                                     element: element,
                                     attributeProperty: attributeProperty,
                                     attributeType: attributeType,
                                     textGetter: textGetter,
                                     output: output);
-
-                                yield return result;
                             }
                         }
                     }

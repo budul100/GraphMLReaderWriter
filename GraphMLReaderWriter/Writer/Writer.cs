@@ -1,12 +1,12 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Serialization;
 using GraphML;
-using GraphMLWriter.Factories;
+using GraphMLReaderWriter.Factories;
 
-namespace GraphMLWriter
+namespace GraphMLReaderWriter
 {
     public class Writer<T>
     {

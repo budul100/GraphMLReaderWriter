@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Serialization;
 using GraphML;
-using GraphMLReader.Factories;
+using GraphMLReaderWriter.Factories;
 
-namespace GraphMLReader
+namespace GraphMLReaderWriter
 {
     public class Reader<T>
         where T : class
@@ -32,18 +32,13 @@ namespace GraphMLReader
         {
             this.encoding = encoding;
 
-            IDictionary<string, object> nodesGetter(GraphType[] graph, Type type, object output) => GetNodes(
-                graphs: graph,
-                type: type,
-                output: output);
-
             dataTextSetterFactory = new DataTextSetterFactory();
             dataLabelSetterFactory = new DataLabelSetterFactory();
 
             nodesSetterFactory = new NodesSetterFactory<T>(
                 dataTextSetterFactory: dataTextSetterFactory,
                 dataLabelSetterFactory: dataLabelSetterFactory,
-                nodesGetter: nodesGetter);
+                nodesGetter: GetNodes);
 
             edgesSetterFactory = new EdgesSetterFactory(
                 dataSetterFactory: dataTextSetterFactory);

@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Xml.Serialization;
 using GraphML;
 
-namespace GraphMLReader.Extensions
+namespace GraphMLReaderWriter.Extensions
 {
     internal static class KeyExtensions
     {

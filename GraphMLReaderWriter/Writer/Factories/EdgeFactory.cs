@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLWriter.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal class EdgeFactory
         : ContentFactory<EdgeType>
@@ -68,7 +68,9 @@ namespace GraphMLWriter.Factories
                 var data = dataGetter.Invoke(input);
 
                 if (data != default)
+                {
                     yield return data;
+                }
             }
         }
 

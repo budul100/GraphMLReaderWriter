@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLWriter.Factories
+namespace GraphMLReaderWriter.Factories
 {
     internal abstract class BaseFactory
     {
