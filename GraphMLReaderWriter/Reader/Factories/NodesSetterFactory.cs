@@ -15,8 +15,7 @@ namespace GraphMLReaderWriter.Reader.Factories
     {
         #region Private Fields
 
-        private readonly IDictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters =
-            new Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>>();
+        private readonly Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters = [];
 
         #endregion Private Fields
 
@@ -63,7 +62,7 @@ namespace GraphMLReaderWriter.Reader.Factories
             return default;
         }
 
-        private IDictionary<string, object> GetNodes(GraphType[] graphs, PropertyInfo nodesProperty, Type nodesType,
+        private Dictionary<string, object> GetNodes(GraphType[] graphs, PropertyInfo nodesProperty, Type nodesType,
             Type listType, object output)
         {
             var result = new Dictionary<string, object>();

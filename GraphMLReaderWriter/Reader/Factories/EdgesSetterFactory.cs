@@ -15,8 +15,7 @@ namespace GraphMLReaderWriter.Reader.Factories
     {
         #region Private Fields
 
-        private readonly IDictionary<Type, Action<GraphType[], IDictionary<string, object>, object>> setters =
-            new Dictionary<Type, Action<GraphType[], IDictionary<string, object>, object>>();
+        private readonly Dictionary<Type, Action<GraphType[], IDictionary<string, object>, object>> setters = [];
 
         #endregion Private Fields
 
@@ -85,7 +84,7 @@ namespace GraphMLReaderWriter.Reader.Factories
         private void SetEdges(GraphType[] graphs, IDictionary<string, object> nodes, PropertyInfo edgesProperty,
             PropertyInfo sourceProperty, PropertyInfo targetProperty, Type edgesType, Type listType, object output)
         {
-            if (graphs?.Any() ?? false)
+            if (graphs?.Length > 0)
             {
                 var edgesList = (IList)Activator.CreateInstance(listType);
 
@@ -95,7 +94,7 @@ namespace GraphMLReaderWriter.Reader.Factories
 
                 foreach (var graph in graphs)
                 {
-                    if (graph.Edge?.Any() ?? false)
+                    if (graph.Edge?.Length > 0)
                     {
                         foreach (var edge in graph.Edge)
                         {

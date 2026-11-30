@@ -93,7 +93,7 @@ namespace GraphMLReaderWriter.Extensions
             where T : Attribute
         {
             var properties = type?.GetProperties()
-                .Where(p => p.GetCustomAttribute(typeof(T)) != default).ToArray();
+                .Where(p => p.GetCustomAttribute<T>() != default).ToArray();
 
             if ((properties?.Length ?? 0) > 0)
             {

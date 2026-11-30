@@ -34,7 +34,7 @@ namespace GraphMLReaderWriter.Reader.Factories
             var attributeProperties = type?.GetProperties<T>()?
                 .Where(p => p.GetSetMethod() != default).ToArray();
 
-            if (attributeProperties?.Any() ?? false)
+            if (attributeProperties?.Length > 0)
             {
                 foreach (var attributeProperty in attributeProperties)
                 {
@@ -73,7 +73,7 @@ namespace GraphMLReaderWriter.Reader.Factories
 
                 if (!string.IsNullOrWhiteSpace(text))
                 {
-                    var value = default(object);
+                    object value;
 
                     try
                     {

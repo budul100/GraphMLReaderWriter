@@ -13,8 +13,7 @@ namespace GraphMLReaderWriter.Reader.Factories
     {
         #region Private Fields
 
-        private readonly IDictionary<(Type, KeyForType), Action<object, object>[]> setters =
-            new Dictionary<(Type, KeyForType), Action<object, object>[]>();
+        private readonly Dictionary<(Type, KeyForType), Action<object, object>[]> setters = [];
 
         #endregion Private Fields
 
