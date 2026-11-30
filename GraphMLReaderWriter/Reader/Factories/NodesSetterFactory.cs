@@ -1,12 +1,12 @@
-﻿using GraphML;
-using GraphMLReader.Extensions;
-using GraphMLReaderWriter.Attributes;
-using GraphMLReaderWriter.Extensions;
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using GraphML;
+using GraphMLReader.Extensions;
+using GraphMLReaderWriter.Attributes;
+using GraphMLReaderWriter.Extensions;
 
 namespace GraphMLReader.Factories
 {
@@ -90,7 +90,6 @@ namespace GraphMLReader.Factories
                     {
                         // TO DO: If graph.Node[].Graph != default, then the Node is a group => new attribute [Groups]
                         // => There must be a nodesType and a groupsType
-
                         var dataTextSetters = dataTextSetterFactory.Get(
                             type: nodesType,
                             keyForType: KeyForType.Node);

@@ -1,9 +1,10 @@
+using System;
+using System.IO;
+using System.Linq;
 using GraphMLReader;
 using GraphMLWriter;
 using GraphMLWriterTest.Models;
-using NUnit.Framework;
-using System.IO;
-using System.Linq;
+using Xunit;
 
 namespace GraphMLWriterTest
 {
@@ -11,7 +12,7 @@ namespace GraphMLWriterTest
     {
         #region Public Methods
 
-        [Test]
+        [Fact]
         public void ExportAttributesAvailable()
         {
             var path = Path.GetTempFileName();
@@ -25,7 +26,7 @@ namespace GraphMLWriterTest
             Assert.True(result.Key.All(k => k.AttrTypeSpecified));
         }
 
-        [Test]
+        [Fact]
         public void ExportImportRoundtrip()
         {
             var path = Path.GetTempFileName();
@@ -36,7 +37,7 @@ namespace GraphMLWriterTest
                 input: input,
                 path: path);
 
-            Assert.IsTrue(File.Exists(path));
+            Assert.True(File.Exists(path));
 
             var reader = new Reader<Network>();
             var output = reader.Load(path);
@@ -53,10 +54,13 @@ namespace GraphMLWriterTest
             Assert.True(output.Links[2].To == output.Places[1].Points[0]);
         }
 
-        [Test]
+        [Fact]
         public void ImportyEd()
         {
-            const string path = @"..\..\..\Samples\Example_yEd.graphml";
+            var path = Path.Combine(
+                path1: AppContext.BaseDirectory,
+                path2: "Samples",
+                path3: "Example_yEd.graphml");
 
             var reader = new Reader<Network>();
             var output = reader.Load(path);

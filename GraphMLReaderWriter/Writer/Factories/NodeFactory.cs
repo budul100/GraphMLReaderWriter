@@ -1,7 +1,7 @@
-﻿using GraphML;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GraphML;
 
 namespace GraphMLWriter.Factories
 {

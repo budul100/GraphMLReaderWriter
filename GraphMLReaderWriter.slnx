@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Additionals/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="GraphMLReaderWriter/GraphMLReaderWriter.csproj" />
+  <Project Path="GraphMLReaderWriterExample/GraphMLReaderWriterExample.csproj" />
+  <Project Path="GraphMLReaderWriterTests/GraphMLReaderWriterTests.csproj" />
+</Solution>

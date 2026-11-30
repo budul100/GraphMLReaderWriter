@@ -1,9 +1,9 @@
-﻿using GraphML;
-using GraphMLReaderWriter.Attributes;
-using GraphMLReaderWriter.Extensions;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GraphML;
+using GraphMLReaderWriter.Attributes;
+using GraphMLReaderWriter.Extensions;
 
 namespace GraphMLWriter.Factories
 {

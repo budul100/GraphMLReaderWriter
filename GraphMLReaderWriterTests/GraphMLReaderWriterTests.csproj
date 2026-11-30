@@ -1,23 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFramework>net6.0</TargetFramework>
-	  <IsTestProject>true</IsTestProject>
-	<IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
 
   <ItemGroup>
-	<PackageReference Include="nunit" Version="3.13.2" />
-	<PackageReference Include="NUnit3TestAdapter" Version="4.2.1" />
-	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.0.0" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
-	<ProjectReference Include="..\GraphMLReaderWriter\GraphMLReaderWriter.csproj" />
+    <ProjectReference Include="..\GraphMLReaderWriter\GraphMLReaderWriter.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-	<None Include="..\.editorconfig" />
+    <None Update="Samples\**\*.graphml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

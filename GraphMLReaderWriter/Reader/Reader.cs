@@ -1,11 +1,11 @@
-﻿using GraphML;
-using GraphMLReader.Factories;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Serialization;
+using GraphML;
+using GraphMLReader.Factories;
 
 namespace GraphMLReader
 {
