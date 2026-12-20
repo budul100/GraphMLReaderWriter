@@ -1,1 +1,1 @@
-@cstidy %* || pause
+@codetidy %* || pause
