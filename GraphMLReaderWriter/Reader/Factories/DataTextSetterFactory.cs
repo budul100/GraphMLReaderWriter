@@ -6,60 +6,59 @@ using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Reader.Factories
+namespace GraphMLReaderWriter.Reader.Factories;
+
+internal sealed class DataTextSetterFactory
+    : DataBaseSetterFactory
 {
-    internal class DataTextSetterFactory
-        : DataBaseSetterFactory
+    #region Private Fields
+
+    private readonly Dictionary<(Type, KeyForType), Action<object, object>[]> setters = [];
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public IEnumerable<Action<object, object>> Get(Type type, KeyForType keyForType)
     {
-        #region Private Fields
+        var result = default(IEnumerable<Action<object, object>>);
 
-        private readonly Dictionary<(Type, KeyForType), Action<object, object>[]> setters = [];
-
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public IEnumerable<Action<object, object>> Get(Type type, KeyForType keyForType)
+        if (keys?.Any() ?? false)
         {
-            var result = default(IEnumerable<Action<object, object>>);
+            var cacheKey = (type, keyForType);
 
-            if (keys?.Any() ?? false)
+            if (!setters.TryGetValue(cacheKey, out var currentSetters))
             {
-                var cacheKey = (type, keyForType);
+                currentSetters = GetSetters<DataAttribute>(
+                    type: type,
+                    keyGetter: a => GetKey(keyForType, a),
+                    textGetterGetter: k => keyForType.GetTextGetter(k)).ToArray();
 
-                if (!setters.TryGetValue(cacheKey, out var currentSetters))
-                {
-                    currentSetters = GetSetters<DataAttribute>(
-                        type: type,
-                        keyGetter: a => GetKey(keyForType, a),
-                        textGetterGetter: k => keyForType.GetTextGetter(k)).ToArray();
-
-                    setters.Add(
-                        key: cacheKey,
-                        value: currentSetters);
-                }
-
-                result = currentSetters;
+                setters.Add(
+                    key: cacheKey,
+                    value: currentSetters);
             }
 
-            return result;
+            result = currentSetters;
         }
 
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private KeyType GetKey(KeyForType keyForType, PropertyInfo attributeProperty)
-        {
-            var name = attributeProperty.GetAttribute<DataAttribute>()?.Name
-                ?? attributeProperty.Name;
-
-            var result = keys.SingleOrDefault(k => k.For == keyForType
-                && k.AttrName == name);
-
-            return result;
-        }
-
-        #endregion Private Methods
+        return result;
     }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private KeyType GetKey(KeyForType keyForType, PropertyInfo attributeProperty)
+    {
+        var name = attributeProperty.GetAttribute<DataAttribute>()?.Name
+            ?? attributeProperty.Name;
+
+        var result = keys.SingleOrDefault(k => k.For == keyForType
+            && k.AttrName == name);
+
+        return result;
+    }
+
+    #endregion Private Methods
 }

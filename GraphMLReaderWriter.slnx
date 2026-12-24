@@ -6,6 +6,6 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="GraphMLReaderWriter/GraphMLReaderWriter.csproj" />
-  <Project Path="GraphMLReaderWriterExample/GraphMLReaderWriterExample.csproj" />
-  <Project Path="GraphMLReaderWriterTests/GraphMLReaderWriterTests.csproj" />
+  <Project Path="GraphMLReaderWriter.Example/GraphMLReaderWriter.Example.csproj" />
+  <Project Path="GraphMLReaderWriter.Tests/GraphMLReaderWriter.Tests.csproj" />
 </Solution>

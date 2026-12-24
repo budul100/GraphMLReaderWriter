@@ -9,126 +9,125 @@ using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Reader.Factories
+namespace GraphMLReaderWriter.Reader.Factories;
+
+internal sealed class EdgesSetterFactory(DataTextSetterFactory dataSetterFactory)
 {
-    internal class EdgesSetterFactory(DataTextSetterFactory dataSetterFactory)
+    #region Private Fields
+
+    private readonly Dictionary<Type, Action<GraphType[], IDictionary<string, object>, object>> setters = [];
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public Action<GraphType[], IDictionary<string, object>, object> Get(Type type)
     {
-        #region Private Fields
-
-        private readonly Dictionary<Type, Action<GraphType[], IDictionary<string, object>, object>> setters = [];
-
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public Action<GraphType[], IDictionary<string, object>, object> Get(Type type)
+        if (!setters.TryGetValue(type, out var result))
         {
-            if (!setters.TryGetValue(type, out var result))
-            {
-                result = CreateSetter(type);
+            result = CreateSetter(type);
 
-                setters.Add(
-                    key: type,
-                    value: result);
-            }
-
-            return result;
+            setters.Add(
+                key: type,
+                value: result);
         }
 
-        #endregion Public Methods
+        return result;
+    }
 
-        #region Private Methods
+    #endregion Public Methods
 
-        private static object GetNode(IDictionary<string, object> nodes, string nodeId, EdgeType edge)
+    #region Private Methods
+
+    private static object GetNode(IDictionary<string, object> nodes, string nodeId, EdgeType edge)
+    {
+        if (!nodes.TryGetValue(nodeId ?? string.Empty, out var result))
         {
-            if (!nodes.TryGetValue(nodeId ?? string.Empty, out var result))
-            {
-                throw new InvalidDataException(
-                    $"The edge '{edge.Id}' references the node '{nodeId}', which does not exist in the graph.");
-            }
-
-            return result;
+            throw new InvalidDataException(
+                $"The edge '{edge.Id}' references the node '{nodeId}', which does not exist in the graph.");
         }
 
-        private Action<GraphType[], IDictionary<string, object>, object> CreateSetter(Type type)
+        return result;
+    }
+
+    private Action<GraphType[], IDictionary<string, object>, object> CreateSetter(Type type)
+    {
+        var edgesProperty = type.GetProperty<EdgesAttribute>();
+
+        if (edgesProperty?.GetSetMethod() != default)
         {
-            var edgesProperty = type.GetProperty<EdgesAttribute>();
+            var propertyType = edgesProperty.PropertyType;
 
-            if (edgesProperty?.GetSetMethod() != default)
-            {
-                var propertyType = edgesProperty.PropertyType;
+            var edgesType = propertyType.GetItemType(
+                mustBeInstantiable: true);
+            var listType = propertyType.GetListType();
 
-                var edgesType = propertyType.GetItemType(
-                    mustBeInstantiable: true);
-                var listType = propertyType.GetListType();
+            var sourceProperty = edgesType.GetProperty<SourceAttribute>(
+                isMandatory: true);
+            var targetProperty = edgesType.GetProperty<TargetAttribute>(
+                isMandatory: true);
 
-                var sourceProperty = edgesType.GetProperty<SourceAttribute>(
-                    isMandatory: true);
-                var targetProperty = edgesType.GetProperty<TargetAttribute>(
-                    isMandatory: true);
-
-                return (graphs, nodes, output) => SetEdges(
-                    graphs: graphs,
-                    nodes: nodes,
-                    edgesProperty: edgesProperty,
-                    sourceProperty: sourceProperty,
-                    targetProperty: targetProperty,
-                    edgesType: edgesType,
-                    listType: listType,
-                    output: output);
-            }
-
-            return default;
+            return (graphs, nodes, output) => SetEdges(
+                graphs: graphs,
+                nodes: nodes,
+                edgesProperty: edgesProperty,
+                sourceProperty: sourceProperty,
+                targetProperty: targetProperty,
+                edgesType: edgesType,
+                listType: listType,
+                output: output);
         }
 
-        private void SetEdges(GraphType[] graphs, IDictionary<string, object> nodes, PropertyInfo edgesProperty,
-            PropertyInfo sourceProperty, PropertyInfo targetProperty, Type edgesType, Type listType, object output)
+        return default;
+    }
+
+    private void SetEdges(GraphType[] graphs, IDictionary<string, object> nodes, PropertyInfo edgesProperty,
+        PropertyInfo sourceProperty, PropertyInfo targetProperty, Type edgesType, Type listType, object output)
+    {
+        if (graphs?.Length > 0)
         {
-            if (graphs?.Length > 0)
+            var edgesList = (IList)Activator.CreateInstance(listType);
+
+            var dataSetters = dataSetterFactory.Get(
+                type: edgesType,
+                keyForType: KeyForType.Edge);
+
+            foreach (var graph in graphs)
             {
-                var edgesList = (IList)Activator.CreateInstance(listType);
-
-                var dataSetters = dataSetterFactory.Get(
-                    type: edgesType,
-                    keyForType: KeyForType.Edge);
-
-                foreach (var graph in graphs)
+                if (graph.Edge?.Length > 0)
                 {
-                    if (graph.Edge?.Length > 0)
+                    foreach (var edge in graph.Edge)
                     {
-                        foreach (var edge in graph.Edge)
+                        var content = Activator.CreateInstance(edgesType);
+
+                        sourceProperty.SetValue(
+                            obj: content,
+                            value: GetNode(nodes, edge.Source, edge));
+
+                        targetProperty.SetValue(
+                            obj: content,
+                            value: GetNode(nodes, edge.Target, edge));
+
+                        if (dataSetters?.Any() ?? false)
                         {
-                            var content = Activator.CreateInstance(edgesType);
-
-                            sourceProperty.SetValue(
-                                obj: content,
-                                value: GetNode(nodes, edge.Source, edge));
-
-                            targetProperty.SetValue(
-                                obj: content,
-                                value: GetNode(nodes, edge.Target, edge));
-
-                            if (dataSetters?.Any() ?? false)
+                            foreach (var dataSetter in dataSetters)
                             {
-                                foreach (var dataSetter in dataSetters)
-                                {
-                                    dataSetter.Invoke(
-                                        arg1: edge,
-                                        arg2: content);
-                                }
+                                dataSetter.Invoke(
+                                    arg1: edge,
+                                    arg2: content);
                             }
-
-                            edgesList.Add(content);
                         }
+
+                        edgesList.Add(content);
                     }
                 }
-
-                edgesProperty.SetCollection(
-                    obj: output,
-                    items: edgesList);
             }
-        }
 
-        #endregion Private Methods
+            edgesProperty.SetCollection(
+                obj: output,
+                items: edgesList);
+        }
     }
+
+    #endregion Private Methods
 }

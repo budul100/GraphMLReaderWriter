@@ -1,17 +1,16 @@
-﻿namespace GraphMLReaderWriter.Attributes
+﻿namespace GraphMLReaderWriter.Attributes;
+
+public sealed class DataAttribute
+    : KeyAttribute
 {
-    public sealed class DataAttribute
-        : KeyAttribute
-    {
-        #region Public Constructors
+    #region Public Constructors
 
-        public DataAttribute()
-        { }
+    public DataAttribute()
+    { }
 
-        public DataAttribute(string name)
-            : base(name)
-        { }
+    public DataAttribute(string name)
+        : base(name)
+    { }
 
-        #endregion Public Constructors
-    }
+    #endregion Public Constructors
 }

@@ -4,87 +4,86 @@ using System.Text;
 using System.Xml;
 using GraphML;
 
-namespace GraphMLReaderWriter.Reader
+namespace GraphMLReaderWriter.Reader;
+
+/// <summary>
+/// Reads GraphML files into objects of type <typeparamref name="T"/>. The instance holds no state
+/// between calls of <see cref="Load(string)"/>.
+/// </summary>
+/// <remarks>
+/// Creates a reader which reads the file with the given encoding. If the encoding is null,
+/// it is detected from the byte order mark or the XML declaration of the file.
+/// </remarks>
+public class Reader<T>(Encoding encoding)
+    where T : class
 {
+    #region Public Constructors
+
     /// <summary>
-    /// Reads GraphML files into objects of type <typeparamref name="T"/>. The instance holds no state
-    /// between calls of <see cref="Load(string)"/>.
+    /// Creates a reader which detects the encoding from the byte order mark or the XML declaration of the file.
     /// </summary>
-    /// <remarks>
-    /// Creates a reader which reads the file with the given encoding. If the encoding is null,
-    /// it is detected from the byte order mark or the XML declaration of the file.
-    /// </remarks>
-    public class Reader<T>(Encoding encoding)
-        where T : class
+    public Reader()
+        : this(encoding: default)
+    { }
+
+    #endregion Public Constructors
+
+    #region Public Methods
+
+    public T Load(string path)
     {
-        #region Public Constructors
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        /// <summary>
-        /// Creates a reader which detects the encoding from the byte order mark or the XML declaration of the file.
-        /// </summary>
-        public Reader()
-            : this(encoding: default)
-        { }
+        var graphML = GetGraphML(path);
 
-        #endregion Public Constructors
+        var reader = new ContentReader<T>();
+        var result = reader.GetContent(graphML);
 
-        #region Public Methods
-
-        public T Load(string path)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(path);
-
-            var graphML = GetGraphML(path);
-
-            var reader = new ContentReader<T>();
-            var result = reader.GetContent(graphML);
-
-            return result;
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private static GraphmlType Deserialize(Stream stream, Encoding encoding)
-        {
-            var settings = new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = default,
-            };
-
-            if (encoding == default)
-            {
-                using var xmlReader = XmlReader.Create(stream, settings);
-
-                return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
-            }
-            else
-            {
-                using var streamReader = new StreamReader(stream, encoding);
-                using var xmlReader = XmlReader.Create(streamReader, settings);
-
-                return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
-            }
-        }
-
-        private GraphmlType GetGraphML(string path)
-        {
-            if (!File.Exists(path))
-            {
-                throw new FileNotFoundException(
-                    message: "The graphML file has not been found.",
-                    fileName: path);
-            }
-
-            using var stream = File.OpenRead(path);
-
-            return Deserialize(
-                stream: stream,
-                encoding: encoding);
-        }
-
-        #endregion Private Methods
+        return result;
     }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private static GraphmlType Deserialize(Stream stream, Encoding encoding)
+    {
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = default,
+        };
+
+        if (encoding == default)
+        {
+            using var xmlReader = XmlReader.Create(stream, settings);
+
+            return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
+        }
+        else
+        {
+            using var streamReader = new StreamReader(stream, encoding);
+            using var xmlReader = XmlReader.Create(streamReader, settings);
+
+            return Serializers.Graph.Deserialize(xmlReader) as GraphmlType;
+        }
+    }
+
+    private GraphmlType GetGraphML(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException(
+                message: "The graphML file has not been found.",
+                fileName: path);
+        }
+
+        using var stream = File.OpenRead(path);
+
+        return Deserialize(
+            stream: stream,
+            encoding: encoding);
+    }
+
+    #endregion Private Methods
 }

@@ -5,56 +5,55 @@ using GraphML;
 using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 
-namespace GraphMLReaderWriter.Writer.Factories
+namespace GraphMLReaderWriter.Writer.Factories;
+
+internal sealed class EdgeFactory(Type type, DataFactory dataFactory)
+    : ContentFactory<EdgeType>(type: type, dataFactory: dataFactory, forType: KeyForType.Edge)
 {
-    internal class EdgeFactory(Type type, DataFactory dataFactory)
-        : ContentFactory<EdgeType>(type: type, dataFactory: dataFactory, forType: KeyForType.Edge)
+    #region Private Fields
+
+    private readonly Func<object, string> sourceIdGetter = type.GetNodeIdGetter<SourceAttribute>();
+    private readonly Func<object, string> targetIdGetter = type.GetNodeIdGetter<TargetAttribute>();
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public override EdgeType GetContent(object input)
     {
-        #region Private Fields
+        var source = sourceIdGetter.Invoke(input)
+            ?? throw new InvalidOperationException($"The edge {input} has no source.");
 
-        private readonly Func<object, string> sourceIdGetter = type.GetNodeIdGetter<SourceAttribute>();
-        private readonly Func<object, string> targetIdGetter = type.GetNodeIdGetter<TargetAttribute>();
+        var target = targetIdGetter.Invoke(input)
+            ?? throw new InvalidOperationException($"The edge {input} has no target.");
 
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public override EdgeType GetContent(object input)
+        var content = new EdgeType
         {
-            var source = sourceIdGetter.Invoke(input)
-                ?? throw new InvalidOperationException($"The edge {input} has no source.");
+            Data = GetData(input).ToArray(),
+            Id = idGetter.Invoke(input),
+            Source = source,
+            Target = target,
+        };
 
-            var target = targetIdGetter.Invoke(input)
-                ?? throw new InvalidOperationException($"The edge {input} has no target.");
+        return content;
+    }
 
-            var content = new EdgeType
-            {
-                Data = GetData(input).ToArray(),
-                Id = idGetter.Invoke(input),
-                Source = source,
-                Target = target,
-            };
+    #endregion Public Methods
 
-            return content;
-        }
+    #region Private Methods
 
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private IEnumerable<DataType> GetData(object input)
+    private IEnumerable<DataType> GetData(object input)
+    {
+        foreach (var dataGetter in dataGetters)
         {
-            foreach (var dataGetter in dataGetters)
-            {
-                var data = dataGetter.Invoke(input);
+            var data = dataGetter.Invoke(input);
 
-                if (data != default)
-                {
-                    yield return data;
-                }
+            if (data != default)
+            {
+                yield return data;
             }
         }
-
-        #endregion Private Methods
     }
+
+    #endregion Private Methods
 }

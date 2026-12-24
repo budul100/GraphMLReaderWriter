@@ -1,15 +1,14 @@
 using System.Xml.Serialization;
 using GraphML;
 
-namespace GraphMLReaderWriter
+namespace GraphMLReaderWriter;
+
+internal static class Serializers
 {
-    internal static class Serializers
-    {
-        #region Public Properties
+    #region Public Properties
 
-        // Creating an XmlSerializer is expensive, instances are thread-safe and therefore shared.
-        public static XmlSerializer Graph { get; } = new XmlSerializer(typeof(GraphmlType));
+    // Creating an XmlSerializer is expensive, instances are thread-safe and therefore shared.
+    public static XmlSerializer Graph { get; } = new XmlSerializer(typeof(GraphmlType));
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }

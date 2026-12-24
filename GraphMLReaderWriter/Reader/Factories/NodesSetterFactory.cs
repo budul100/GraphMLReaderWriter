@@ -8,142 +8,142 @@ using GraphMLReaderWriter.Attributes;
 using GraphMLReaderWriter.Extensions;
 using GraphMLReaderWriter.Reader.Extensions;
 
-namespace GraphMLReaderWriter.Reader.Factories
+namespace GraphMLReaderWriter.Reader.Factories;
+
+internal sealed class NodesSetterFactory(DataTextSetterFactory dataTextSetterFactory,
+    DataLabelSetterFactory dataLabelSetterFactory,
+    Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter)
 {
-    internal class NodesSetterFactory(DataTextSetterFactory dataTextSetterFactory, DataLabelSetterFactory dataLabelSetterFactory,
-        Func<GraphType[], Type, object, IDictionary<string, object>> nodesGetter)
+    #region Private Fields
+
+    private readonly Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters = [];
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public Func<GraphType[], object, IDictionary<string, object>> Get(Type type)
     {
-        #region Private Fields
-
-        private readonly Dictionary<Type, Func<GraphType[], object, IDictionary<string, object>>> getters = [];
-
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public Func<GraphType[], object, IDictionary<string, object>> Get(Type type)
+        if (!getters.TryGetValue(type, out var result))
         {
-            if (!getters.TryGetValue(type, out var result))
-            {
-                result = CreateGetter(type);
+            result = CreateGetter(type);
 
-                getters.Add(
-                    key: type,
-                    value: result);
-            }
-
-            return result;
+            getters.Add(
+                key: type,
+                value: result);
         }
 
-        #endregion Public Methods
+        return result;
+    }
 
-        #region Private Methods
+    #endregion Public Methods
 
-        private Func<GraphType[], object, IDictionary<string, object>> CreateGetter(Type type)
+    #region Private Methods
+
+    private Func<GraphType[], object, IDictionary<string, object>> CreateGetter(Type type)
+    {
+        var nodesProperty = type.GetProperty<NodesAttribute>();
+
+        if (nodesProperty?.GetSetMethod() != default)
         {
-            var nodesProperty = type.GetProperty<NodesAttribute>();
+            var propertyType = nodesProperty.PropertyType;
 
-            if (nodesProperty?.GetSetMethod() != default)
-            {
-                var propertyType = nodesProperty.PropertyType;
+            var nodesType = propertyType.GetItemType(
+                mustBeInstantiable: true);
+            var listType = propertyType.GetListType();
 
-                var nodesType = propertyType.GetItemType(
-                    mustBeInstantiable: true);
-                var listType = propertyType.GetListType();
-
-                return (graphs, output) => GetNodes(
-                    graphs: graphs,
-                    nodesProperty: nodesProperty,
-                    nodesType: nodesType,
-                    listType: listType,
-                    output: output);
-            }
-
-            return default;
+            return (graphs, output) => GetNodes(
+                graphs: graphs,
+                nodesProperty: nodesProperty,
+                nodesType: nodesType,
+                listType: listType,
+                output: output);
         }
 
-        private Dictionary<string, object> GetNodes(GraphType[] graphs, PropertyInfo nodesProperty, Type nodesType,
-            Type listType, object output)
+        return default;
+    }
+
+    private Dictionary<string, object> GetNodes(GraphType[] graphs, PropertyInfo nodesProperty, Type nodesType,
+        Type listType, object output)
+    {
+        var result = new Dictionary<string, object>();
+
+        if (graphs?.Length > 0)
         {
-            var result = new Dictionary<string, object>();
+            // A new list per call, otherwise the nodes of different parents would be mixed up
+            var nodesList = (IList)Activator.CreateInstance(listType);
 
-            if (graphs?.Length > 0)
+            // TO DO: If graph.Node[].Graph != default, then the Node is a group => new attribute [Groups]
+            // => There must be a nodesType and a groupsType
+            var dataTextSetters = dataTextSetterFactory.Get(
+                type: nodesType,
+                keyForType: KeyForType.Node);
+
+            var dataLabelSetters = dataLabelSetterFactory.Get(
+                type: nodesType);
+
+            foreach (var graph in graphs)
             {
-                // A new list per call, otherwise the nodes of different parents would be mixed up
-                var nodesList = (IList)Activator.CreateInstance(listType);
-
-                // TO DO: If graph.Node[].Graph != default, then the Node is a group => new attribute [Groups]
-                // => There must be a nodesType and a groupsType
-                var dataTextSetters = dataTextSetterFactory.Get(
-                    type: nodesType,
-                    keyForType: KeyForType.Node);
-
-                var dataLabelSetters = dataLabelSetterFactory.Get(
-                    type: nodesType);
-
-                foreach (var graph in graphs)
+                if (graph.Node?.Length > 0)
                 {
-                    if (graph.Node?.Length > 0)
+                    foreach (var node in graph.Node)
                     {
-                        foreach (var node in graph.Node)
+                        var content = Activator.CreateInstance(nodesType);
+
+                        if (node.Graph != default)
                         {
-                            var content = Activator.CreateInstance(nodesType);
+                            var childNodes = nodesGetter.Invoke(
+                                arg1: node.Graph,
+                                arg2: nodesType,
+                                arg3: content);
 
-                            if (node.Graph != default)
+                            if (childNodes?.Any() ?? false)
                             {
-                                var childNodes = nodesGetter.Invoke(
-                                    arg1: node.Graph,
-                                    arg2: nodesType,
-                                    arg3: content);
-
-                                if (childNodes?.Any() ?? false)
+                                foreach (var childNode in childNodes)
                                 {
-                                    foreach (var childNode in childNodes)
-                                    {
-                                        result.Add(
-                                            key: childNode.Key,
-                                            value: childNode.Value);
-                                    }
+                                    result.Add(
+                                        key: childNode.Key,
+                                        value: childNode.Value);
                                 }
                             }
-
-                            if (dataTextSetters?.Any() ?? false)
-                            {
-                                foreach (var dataSetter in dataTextSetters)
-                                {
-                                    dataSetter.Invoke(
-                                        arg1: node,
-                                        arg2: content);
-                                }
-                            }
-
-                            if (dataLabelSetters?.Any() ?? false)
-                            {
-                                foreach (var dataLabelSetter in dataLabelSetters)
-                                {
-                                    dataLabelSetter.Invoke(
-                                        arg1: node,
-                                        arg2: content);
-                                }
-                            }
-
-                            nodesList.Add(content);
-
-                            result.Add(
-                                key: node.Id,
-                                value: content);
                         }
+
+                        if (dataTextSetters?.Any() ?? false)
+                        {
+                            foreach (var dataSetter in dataTextSetters)
+                            {
+                                dataSetter.Invoke(
+                                    arg1: node,
+                                    arg2: content);
+                            }
+                        }
+
+                        if (dataLabelSetters?.Any() ?? false)
+                        {
+                            foreach (var dataLabelSetter in dataLabelSetters)
+                            {
+                                dataLabelSetter.Invoke(
+                                    arg1: node,
+                                    arg2: content);
+                            }
+                        }
+
+                        nodesList.Add(content);
+
+                        result.Add(
+                            key: node.Id,
+                            value: content);
                     }
                 }
-
-                nodesProperty.SetCollection(
-                    obj: output,
-                    items: nodesList);
             }
 
-            return result;
+            nodesProperty.SetCollection(
+                obj: output,
+                items: nodesList);
         }
 
-        #endregion Private Methods
+        return result;
     }
+
+    #endregion Private Methods
 }

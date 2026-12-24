@@ -2,48 +2,47 @@ using System;
 using System.Collections;
 using System.Reflection;
 
-namespace GraphMLReaderWriter.Reader.Extensions
+namespace GraphMLReaderWriter.Reader.Extensions;
+
+internal static class PropertyExtensions
 {
-    internal static class PropertyExtensions
+    #region Public Methods
+
+    public static T GetAttribute<T>(this PropertyInfo property)
+        where T : class
     {
-        #region Public Methods
+        return property.GetCustomAttribute(typeof(T)) as T;
+    }
 
-        public static T GetAttribute<T>(this PropertyInfo property)
-            where T : class
+    public static void SetCollection(this PropertyInfo property, object obj, IList items)
+    {
+        if (items?.Count > 0)
         {
-            return property.GetCustomAttribute(typeof(T)) as T;
-        }
+            var propertyType = property.PropertyType;
 
-        public static void SetCollection(this PropertyInfo property, object obj, IList items)
-        {
-            if (items?.Count > 0)
+            if (propertyType.IsArray)
             {
-                var propertyType = property.PropertyType;
+                var array = Array.CreateInstance(
+                    elementType: propertyType.GetElementType(),
+                    length: items.Count);
 
-                if (propertyType.IsArray)
-                {
-                    var array = Array.CreateInstance(
-                        elementType: propertyType.GetElementType(),
-                        length: items.Count);
+                items.CopyTo(
+                    array: array,
+                    index: 0);
 
-                    items.CopyTo(
-                        array: array,
-                        index: 0);
-
-                    property.SetValue(
-                        obj: obj,
-                        value: array);
-                }
-                else
-                {
-                    // The list type is validated by TypeExtensions.GetListType
-                    property.SetValue(
-                        obj: obj,
-                        value: items);
-                }
+                property.SetValue(
+                    obj: obj,
+                    value: array);
+            }
+            else
+            {
+                // The list type is validated by TypeExtensions.GetListType
+                property.SetValue(
+                    obj: obj,
+                    value: items);
             }
         }
-
-        #endregion Public Methods
     }
+
+    #endregion Public Methods
 }
