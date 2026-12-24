@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      all:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: ["[11.0.0,)"]
+      - dependency-name: "Microsoft.AspNetCore.*"
+        versions: ["[11.0.0,)"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        versions: ["[11.0.0,)"]
+      - dependency-name: "Microsoft.Bcl.*"
+        versions: ["[11.0.0,)"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        versions: ["[11.0.0,)"]
+      - dependency-name: "System.*"
+        versions: ["[11.0.0,)"]
